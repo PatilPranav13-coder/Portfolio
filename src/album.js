@@ -3,7 +3,7 @@ const tabs = {
   beginning:["Pune","School","Outlook"],
   academy:["Campus","What I study","Learning"],
   curiosity:["Questions","Inventions","Enterprise","History","India"],
-  research:["Ideas","Medha","Museum","Practice"],
+  research:["Ideas","Nivaru","Museum","Practice"],
   heritage:["Origins","Evidence","Places","Preservation"],
   values:["Purpose","Integrity","Empathy","Humility"],
   future:["Vision","Research","India","Discipline","Obstacles","Next steps"]

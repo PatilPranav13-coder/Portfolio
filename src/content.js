@@ -40,7 +40,7 @@ export const chapters = [
     title: "An idea becomes meaningful when you begin building.",
     paragraphs: [
       "I enjoy taking ideas beyond imagination and experimenting with ways to turn them into something tangible. My projects reflect interests in artificial intelligence, space research, software, history and knowledge systems.",
-      "Medha is my long-term vision for an AI research and engineering environment. Satellite Conjunction AI Lab explores machine-learning approaches to forecasting satellite conjunction risk. Explore Bharat is a travel discovery and itinerary-planning platform focused on India.",
+      "Nivaru is my long-term vision for an AI research and engineering environment. Satellite Conjunction AI Lab explores machine-learning approaches to forecasting satellite conjunction risk. Explore Bharat is a travel discovery and itinerary-planning platform focused on India.",
       "The Sindhu–Saraswati Digital Museum brings together archaeology, historical records and interactive learning. Beyond Speech Generation is a research proposal exploring how conversational AI could preserve continuity across interrupted discussions. KnowledgeBridge explores evidence-backed organisational knowledge handovers.",
       "I see each project as part of a learning process. Some are working prototypes, some are research experiments and some are proposals. I believe it is important to be honest about what has been built, what has been tested and what remains an ambition."
     ],
@@ -89,7 +89,7 @@ export const chapters = [
 const owner = "https://github.com/PatilPranav13-coder/";
 export const projects = [
   {
-    name: "Medha AI", kind: "AI research & engineering", status: "Long-term platform under active development",
+    name: "Nivaru AI", kind: "AI research & engineering", status: "Long-term platform under active development",
     description: "An ambitious AI research and engineering environment intended to support scientific literature analysis, research workflows, computational experiments, engineering tools, software creation and original model development.",
     url: owner + "Medha"
   },

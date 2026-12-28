@@ -1,19 +1,19 @@
-import { makeTrackers } from "./tracker.js?v=13";
+import { makeTrackers } from "./tracker.js?v=14";
 import { drawCover } from "./covers.js?v=9";
 import { configureSurfaces, finish, bevel } from "./surfaces.js?v=7";
 import { promenade, nightGlow, poolDetails } from "./town.js?v=7";
-import { showPages, postcard } from "./album.js?v=10";
+import { showPages, postcard } from "./album.js?v=11";
 import { mountTask, chime } from "./challenges.js?v=10";
 import { skyRun } from "./skyway.js?v=11";
 import { createArcade } from "./arcade.js?v=8";
 
 let THREE,animatePool;
 const THREE_MODULE_URL = "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js";
-import { chapters, projects } from "./content.js?v=13";
+import { chapters, projects } from "./content.js?v=14";
 import {
   LEVELS, STAR_COUNT, INNER_OBSTACLES, advance,
   parseProgressPayload, normaliseProgress, canOpenChapter, canEnterTrainingGround, pageKey
-} from "./progress.js?v=14";
+} from "./progress.js?v=15";
 import { createSky, detailPavilion, dressExplorer } from "./scenery.js?v=7";
 import { shouldRunRenderLoop } from "./runtime.js";
 import { getTrustedProjectUrl, getTrustedProjectPageUrl } from "./security.js?v=13";
