@@ -130,7 +130,7 @@ export function createLiteRenderer(){
       }
       const gap=Math.min(w/3.7,h/4.8),r=Math.max(17,gap*.32);
       c.fillStyle="#f4eeff";c.font="bold 14px system-ui";c.textAlign="center";
-      c.fillText("Tap the moving bots",w/2,Math.max(177,h*.3));
+      c.fillText("Tap the moving bots",w/2,h<520?78:Math.max(177,h*.3));
       for(const bot of bots){
         const i=bot.slot,t=time*(.78+wave*.39)+i;
         const row=i>2;

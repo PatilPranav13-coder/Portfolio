@@ -1,4 +1,4 @@
-import { makeTrackers } from "./tracker.js?v=14";
+import { makeTrackers } from "./tracker.js?v=15";
 import { drawCover } from "./covers.js?v=9";
 import { configureSurfaces, finish, bevel } from "./surfaces.js?v=7";
 import { promenade, nightGlow, poolDetails } from "./town.js?v=7";
@@ -15,13 +15,27 @@ import {
   parseProgressPayload, normaliseProgress, canOpenChapter, canEnterTrainingGround, pageKey
 } from "./progress.js?v=15";
 import { createSky, detailPavilion, dressExplorer } from "./scenery.js?v=7";
-import { shouldRunRenderLoop } from "./runtime.js";
+import { shouldRunRenderLoop, renderProfile } from "./runtime.js?v=2";
 import { getTrustedProjectUrl, getTrustedProjectPageUrl } from "./security.js?v=13";
 import { createJourneyReplay, restoreJourneyReplay } from "./journey-session.js?v=1";
 import { startFinaleCelebration } from "./finale.js?v=1";
 import { getNearbyCells, distanceToCellBounds } from "./streaming.js";
 
 const $ = (id) => document.getElementById(id);
+const touchScreen = matchMedia("(any-pointer: coarse)");
+const profile = () => renderProfile(innerWidth,innerHeight,devicePixelRatio,
+  navigator.hardwareConcurrency || 4,touchScreen.matches);
+
+// Keep a single tracker. In a game it occupies a real slot between the
+// controls, leaving the canvas and both edges of the screen available.
+function placeTracker(view) {
+  const rail = $("journeyRail");
+  rail.classList.toggle("compact",view !== "reader");
+  rail.inert = view === "puzzle" || !$("storyPanel").hidden || !$("journalPanel").hidden;
+  if (view === "game") $("homeButton").after(rail);
+  else if (view === "puzzle") $("puzzlePanel").prepend(rail);
+  else document.body.prepend(rail);
+}
 // Keep the old free-exploration save intact. Visits are not task completions.
 const SAVE_KEY = "pranav-experience-levels-v1";
 const WORLD_RADIUS = 37;
@@ -70,7 +84,11 @@ let run=null, releaseTask=null;
 let trainingCoverMeshes = [];
 let trainingCoverBounds = [];
 
-let pointerStart = null;
+let pointerStart = null, lookPointer = null;
+const touchMoves = new Map();
+function movingWith(code) {
+  return keys[code] || touchMoves.has(code);
+}
 let pointerDragged = false;
 function initialiseThreeRuntime(module) {
   THREE = module;
@@ -108,7 +126,8 @@ function saveProgress() {
 function clearKeys() {
   run?.pause();
   firing=buttonFiring=dragging=false;
-  pointerStart=aimPoint=null;
+  pointerStart=aimPoint=lookPointer=null;
+  touchMoves.clear();
   keys = Object.create(null);
   if (leftLeg) {
     leftLeg.rotation.x = 0;
@@ -247,14 +266,14 @@ function createEnvironment() {
   scene.fog = new THREE.Fog(0xf7e6ca, 36, 105);
 
   camera = new THREE.PerspectiveCamera(54, innerWidth / innerHeight, 0.1, 180);
-  const lowPowerDevice = (navigator.hardwareConcurrency || 4) <= 4 || innerWidth < 700;
+  const {lowPowerDevice, ratio} = profile();
   renderer = new THREE.WebGLRenderer({
     antialias: !lowPowerDevice,
     alpha: false,
     powerPreference: "high-performance",
     failIfMajorPerformanceCaveat: false
   });
-  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, lowPowerDevice ? 1 : 1.25));
+  renderer.setPixelRatio(ratio);
   renderer.setSize(innerWidth, innerHeight, false);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -838,9 +857,9 @@ function onResize() {
   if(trainingMode)camera.fov=innerWidth<700?76:63;
   camera.aspect = innerWidth / innerHeight;
   camera.updateProjectionMatrix();
+  const {ratio} = profile();
+  if (ratio !== renderer.getPixelRatio()) renderer.setPixelRatio(ratio);
   renderer.setSize(innerWidth, innerHeight, false);
-  const lowPowerDevice = (navigator.hardwareConcurrency || 4) <= 4 || innerWidth < 700;
-  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, lowPowerDevice ? 1 : 1.25));
 }
 
 function showToast(message) {
@@ -1024,14 +1043,16 @@ function updateProgress() {
   }
   $("questTitle").textContent = next ? levelLabel(completed) : "Journey complete";
   $("questDescription").textContent = next
-    ? (lite ? "Select Play to open this challenge in 2D." :
+    ? (lite ? "Play this challenge in 2D." :
+      touchScreen.matches ? "Hold ↑ to approach the portal. Drag to look around." :
       completed===0 ? "Walk forward (W / ↑) into the Beginning pavilion, then press E or use Interact to start Skyway." : next.instruction)
     : "All seven stories are yours. Revisit them in the journal.";
   $("progressBar").setAttribute("data-progress", String(completed * 20));
   $("progressText").textContent = completed + " / 5 LEVELS";
   $("progressPercent").textContent = completed * 20 + "%";
   $("guideButton").textContent = next
-    ? (completed===0&&!lite ? "Return to the Beginning pavilion" : "Return to current pavilion")
+    ? (lite ? "Play " + next.game : touchScreen.matches ? "Return to portal" :
+       completed===0 ? "Return to the Beginning pavilion" : "Return to current pavilion")
     : "Read all stories";
 }
 
@@ -1269,6 +1290,7 @@ function openChapter(id, reward=false, justCleared=false) {
   panel.hidden=false;
   $("intro").inert=true;
   $("game").inert=true;
+  placeTracker("reader");
   stopRenderLoop();
   nextPage=showPages(body,chapter,createProjectCards,(page,total)=>{
     if(panel.hidden || currentStory!==id || !canOpenChapter(id,earned()))return;
@@ -1313,6 +1335,7 @@ function openTask() {
   clearKeys();
   stopRenderLoop();
   const session = ++taskSession;
+  placeTracker("puzzle");
   $("puzzlePanel").hidden=false;
   $("game").classList.add("puzzling");
   $("puzzlePanel").scrollTop=0;
@@ -1365,6 +1388,7 @@ function openJournal() {
   content.append(note);
   updateTracks(earned(),viewedPages,false,activeJourneyLevel,{stars});
   $("journalPanel").hidden = false;
+  placeTracker("reader");
   stopRenderLoop();
   $("journalPanel").querySelector(".panel-close").focus();
 }
@@ -1380,12 +1404,15 @@ function closePanels() {
   $("panelBody").replaceChildren();
   $("journalContent").replaceChildren();
   for (const id of ["storyPanel","puzzlePanel","journalPanel"]) $(id).hidden = true;
+  placeTracker(started ? "game" : "reader");
   if (wasOpen) clearKeys();
   if(menuFocus){
     menuFocus.focus({preventScroll:true});
     menuFocus=null;
   }
   if (started) {
+    if (!pendingStory()) activeJourneyLevel = Math.min(completed, LEVELS.length-1);
+    updateTracks(earned(),viewedPages,false,activeJourneyLevel,{stars});
     renderer.domElement.focus({preventScroll:true});
     startRenderLoop();
   }
@@ -1518,10 +1545,10 @@ function resolveCollisions(position) {
 }
 
 function updatePlayer(delta) {
-  const forward = (keys.KeyW || keys.ArrowUp ? 1 : 0) -
-    (keys.KeyS || keys.ArrowDown ? 1 : 0);
-  const side = (keys.KeyA || keys.ArrowLeft ? 1 : 0) -
-    (keys.KeyD || keys.ArrowRight ? 1 : 0);
+  const forward = (movingWith("KeyW") || keys.ArrowUp ? 1 : 0) -
+    (movingWith("KeyS") || keys.ArrowDown ? 1 : 0);
+  const side = (movingWith("KeyA") || keys.ArrowLeft ? 1 : 0) -
+    (movingWith("KeyD") || keys.ArrowRight ? 1 : 0);
 
   moveVector.set(side, 0, forward);
   const moving = moveVector.lengthSq() > 0;
@@ -1562,12 +1589,19 @@ function updatePlayer(delta) {
   const nearest = closestInteraction();
   const goal = LEVELS[completed]?.location;
   const current = nearest && nearest.id === goal;
+  // A held thumb can carry the player straight past a narrow portal.
+  // Stop that touch on arrival. A fresh press still lets them walk away.
+  if (current && $("interactButton").hidden) touchMoves.clear();
   $("interactButton").hidden = !nearest;
   $("nearbyHint").hidden = !nearest;
   if (nearest) {
-    $("interactLabel").textContent = current
-      ? (nearest.type === "mission" ? "ENTER TRAINING GROUND" : completed===0 ? "START SKYWAY" : "START TASK")
-      : "READ AGAIN";
+    const action = current
+      ? (nearest.type === "mission" ? "Enter arena" : "Start " + LEVELS[completed].game)
+      : "Read again";
+    if ($("interactLabel").textContent !== action) {
+      $("interactLabel").textContent = action;
+      $("interactButton").setAttribute("aria-label", action);
+    }
     const hint = current ? LEVELS[completed].name : nearest.chapter.name;
     if ($("nearbyText").textContent !== hint) $("nearbyText").textContent = hint;
   }
@@ -1643,7 +1677,7 @@ function animate(now = 0) {
   updatePlayer(delta);
   updateCamera(delta);
   if(trainingMode) {
-    arcade.tick(delta, Boolean(keys.KeyW||keys.KeyS||keys.KeyA||keys.KeyD));
+    arcade.tick(delta, Boolean(touchMoves.size||keys.KeyW||keys.KeyS||keys.KeyA||keys.KeyD));
     if(firing || buttonFiring || keys.Space) shootAtCrosshair(aimPoint || centre);
   }
 
@@ -1759,7 +1793,7 @@ async function beginGame(event) {
           worldBuildMs = Math.round(performance.now() - worldBuildStartedAt);
         }catch(error){
           console.warn("Switching to the local 2D games.",error);
-          const {createLiteRenderer}=await import("./lite.js?v=9");
+          const {createLiteRenderer}=await import("./lite.js?v=10");
           renderer?.dispose?.();
           scene=camera=sky=player=null;
           renderer=lite=createLiteRenderer();
@@ -1781,6 +1815,7 @@ async function beginGame(event) {
 
       started = true;
       $("intro").hidden = true;
+      placeTracker("game");
       $("game").hidden = false;
       $("loading").hidden = true;
       clearKeys();
@@ -1863,7 +1898,13 @@ function setMovementKey(code, down) {
 }
 
 function bindControls() {
-  window.addEventListener("resize", onResize, { passive: true });
+  let resizeFrame = 0;
+  window.addEventListener("resize", () => {
+    if (!resizeFrame) resizeFrame=requestAnimationFrame(() => {
+      resizeFrame=0;
+      onResize();
+    });
+  }, { passive: true });
   window.addEventListener("blur", clearKeys);
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) {
@@ -1923,7 +1964,7 @@ function bindControls() {
   const canvas = renderer.domElement;
   const aimAt = event => new THREE.Vector2(event.clientX/innerWidth*2-1,1-event.clientY/innerHeight*2);
   canvas.addEventListener("pointerdown",event=>{
-    if(!started || run || anyPanelOpen())return;
+    if(!started || run || anyPanelOpen() || lookPointer!==null)return;
     if(lite){
       if(trainingMode)arcade.fire(event.clientX,event.clientY);
       return;
@@ -1933,6 +1974,7 @@ function bindControls() {
       shootAtCrosshair();
       return;
     }
+    lookPointer=event.pointerId;
     dragging=true;
     pointerDragged=false;
     pointerStart=lastPointer={x:event.clientX,y:event.clientY};
@@ -1945,7 +1987,7 @@ function bindControls() {
   });
   canvas.addEventListener("pointermove",event=>{
     const locked=document.pointerLockElement===canvas;
-    if ((!dragging&&!locked)||anyPanelOpen())return;
+    if ((!locked && (!dragging || lookPointer!==event.pointerId)) || anyPanelOpen())return;
     if (trainingMode&&firing&&event.pointerType==="mouse"&&!locked){
       aimPoint=aimAt(event);
       return;
@@ -1957,13 +1999,16 @@ function bindControls() {
     yaw-=dx*(locked?.0022:.0045);
     pitch=THREE.MathUtils.clamp(pitch+dy*(trainingMode?.0026:-.0028),-.55,.72);
   });
-  const cancelDrag=()=>{
+  const cancelDrag=event=>{
+    if(event?.pointerId!=null && lookPointer!==event.pointerId)return;
+    lookPointer=null;
     dragging=false;
     pointerStart=null;
     firing=false;
     aimPoint=null;
   };
   canvas.addEventListener("pointerup",event=>{
+    if(lookPointer!==null && lookPointer!==event.pointerId)return;
     if(trainingMode && pointerStart && !pointerDragged && event.pointerType!=="mouse") shootAtCrosshair(aimAt(event));
     cancelDrag();
   });
@@ -2034,11 +2079,14 @@ function bindControls() {
     // tap on release so it can't dismiss the reward or activate its buttons.
     button.addEventListener("touchstart", event => event.preventDefault(), { passive: false });
     button.addEventListener("pointerdown", (event) => {
+      if (!started || anyPanelOpen()) return;
       event.preventDefault();
       button.setPointerCapture(event.pointerId);
-      setMovementKey(code, true);
+      touchMoves.set(code, event.pointerId);
     });
-    const release = () => setMovementKey(code, false);
+    const release = event => {
+      if (touchMoves.get(code) === event.pointerId) touchMoves.delete(code);
+    };
     ["pointerup", "pointerleave", "pointercancel", "lostpointercapture"].forEach((type) => {
       button.addEventListener(type, release);
     });

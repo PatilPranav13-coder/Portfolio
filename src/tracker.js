@@ -1,5 +1,5 @@
 import { chapters } from "./content.js?v=14";
-import { LEVELS, readingProgress } from "./progress.js?v=15";
+import { LEVELS, STAR_COUNT, readingProgress } from "./progress.js?v=15";
 
 function node(tag, className, text="") {
   const element = document.createElement(tag);
@@ -75,10 +75,10 @@ function makeTrack(root, openLevel) {
       const seen = levelProgress.seen || 0;
       const total = levelProgress.total || 0;
       const sectors = Number.isInteger(taskProgress?.stars)
-        ? Math.max(0,Math.min(3,taskProgress.stars)) : 0;
+        ? Math.max(0,Math.min(STAR_COUNT,taskProgress.stars)) : 0;
       const status = isActive
         ? (won ? (read ? "Story read" : seen ? "Reading " + seen + "/" + total + " pages" : "Story unlocked")
-          : index === 0 && sectors ? "Skyway · " + sectors + "/3 sectors" : "Current game")
+          : index === 0 && sectors ? "Skyway · " + sectors + "/" + STAR_COUNT + " sectors" : "Current game")
         : won ? (read ? "Complete · story read" : "Won · story unread")
           : index === completed ? "Next game" : "Locked";
       state.textContent = status;
@@ -94,7 +94,7 @@ function makeTrack(root, openLevel) {
 
     const activeProgress = progress.levels[active];
     const ringProgress = active === 0 && active === completed && Number.isInteger(taskProgress?.stars)
-      ? Math.max(0,Math.min(3,taskProgress.stars)) / 3
+      ? Math.max(0,Math.min(STAR_COUNT,taskProgress.stars)) / STAR_COUNT
       : activeProgress && activeProgress.total ? activeProgress.seen / activeProgress.total : 0;
     arc.setAttribute("stroke-dashoffset", String(100 - 100 * ringProgress));
     root.setAttribute("aria-label",
@@ -119,6 +119,7 @@ export function makeTrackers(openLevel) {
     document.getElementById("journalProgress").textContent =
       completed + " of " + LEVELS.length + " levels complete";
 
+    document.getElementById("hudCount").textContent = completed + "/" + LEVELS.length;
     const journalButton = document.getElementById("journalButton");
     if (journalButton) {
       journalButton.title = "Journal · " + completed + " of " + LEVELS.length + " levels complete";

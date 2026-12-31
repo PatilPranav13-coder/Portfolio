@@ -60,5 +60,5 @@ test("render resolution and antialiasing are adapted for lower-power devices", a
   const game = await read("../src/game.js");
   assert.match(game, /lowPowerDevice/);
   assert.match(game, /antialias: !lowPowerDevice/);
-  assert.match(game, /lowPowerDevice \? 1 : 1\.25/);
+  assert.match(game, /renderer\.setPixelRatio\(ratio\)/);
 });

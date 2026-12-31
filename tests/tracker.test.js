@@ -88,5 +88,5 @@ test("the timeline updates each stop label without an undefined state reference"
   assert.match(tracker, /state\.textContent = status/);
   assert.match(tracker, /Won · story unread/);
   assert.match(tracker, /Reading /);
-  assert.match(tracker, /Skyway · .*\/3 sectors/);
+  assert.match(tracker, /Skyway · .*STAR_COUNT/);
 });
