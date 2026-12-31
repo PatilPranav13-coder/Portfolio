@@ -240,6 +240,10 @@ h1{font:500 clamp(40px,min(5vw,10vh),72px)/1.07 var(--display);letter-spacing:-.
 :root{--copy:#394e5e;--soft:#e9efe9;--deep:#1b514a;--edge:#bdd2ca;--surface:#faf9f4;--fog:#64746d}
 .intro-nav{gap:15px}
 .intro-nav .nav-note{margin-left:auto}
+.intro-nav .city-link{display:inline-flex;align-items:center;white-space:nowrap;min-height:44px}
+@media(max-width:1100px),(max-height:600px),(any-pointer:coarse){
+  .intro-nav .city-link{margin-left:auto}
+}
 .toolbar{display:flex;align-items:center;gap:8px}
 .theme-toggle,.toolbar button{display:grid;place-items:center;border-radius:50%;line-height:1;color:inherit;border:1px solid var(--edge);background:transparent;flex-shrink:0}
 .theme-toggle{font:23px/1 var(--sans)}
@@ -757,6 +761,9 @@ body>.journey-rail>*{width:min(100%,920px);margin-inline:auto}
     radial-gradient(ellipse at 8% 45%,rgba(31,68,91,.34),transparent 37%),
     #0a1725;scroll-behavior:smooth;
 }
+.resume-page{position:static;min-height:100%;height:auto;overflow:visible}
+.resume-page .finale-topbar{border-bottom:0}
+.resume-page .finale-topbar a{display:inline-flex;align-items:center;min-height:44px;color:#a9ebd9;font-size:13px;letter-spacing:0}
 .finale-confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
 .finale-shell{position:relative;z-index:1;max-width:1420px;margin:0 auto;padding:25px clamp(20px,5vw,76px) 34px}
 .finale-topbar{height:48px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(211,234,236,.2);font:700 10px var(--display);letter-spacing:.16em}
@@ -784,7 +791,7 @@ body>.journey-rail>*{width:min(100%,920px);margin-inline:auto}
 .finale-star-one{top:9%;right:12%}.finale-star-two{bottom:19%;left:5%;color:#a9ebd9}
 .finale-resume{scroll-margin-top:18px}
 .finale-resume-heading{display:flex;justify-content:space-between;align-items:flex-end;gap:28px;border-top:1px solid rgba(211,234,236,.21);border-bottom:1px solid rgba(211,234,236,.21);padding:25px 0;margin-bottom:17px}
-.finale-resume-heading h2{font:500 clamp(31px,4vw,45px)/1 var(--display);letter-spacing:-.06em;margin:11px 0 8px;color:#f4f5f0}
+.finale-resume-heading :is(h1,h2){font:500 clamp(31px,4vw,45px)/1 var(--display);letter-spacing:-.06em;margin:11px 0 8px;color:#f4f5f0}
 .finale-resume-heading p{margin:0;color:#a9bec5;font:700 8px var(--display);letter-spacing:.14em}
 .finale-resume-heading p i{font-style:normal;color:#c5a675;padding:0 4px}
 .finale-contact{display:grid;gap:6px;text-align:right;font-size:10px;color:#c0d0d4}
@@ -794,7 +801,7 @@ body>.journey-rail>*{width:min(100%,920px);margin-inline:auto}
 .finale-resume-card{min-width:0;padding:22px 23px;border:1px solid rgba(190,217,218,.15);background:linear-gradient(145deg,rgba(24,47,63,.86),rgba(15,34,49,.86));box-shadow:0 12px 30px rgba(0,0,0,.12)}
 .finale-profile-card,.finale-research-card,.finale-skills-card{grid-column:1/-1}
 .finale-card-kicker{color:#bfa779;font-size:8px}
-.finale-resume-card h3{font:600 21px/1.18 var(--display);letter-spacing:-.035em;color:#f0f4f2;margin:13px 0 13px}
+.finale-resume-card :is(h2,h3){font:600 21px/1.18 var(--display);letter-spacing:-.035em;color:#f0f4f2;margin:13px 0 13px}
 .finale-resume-card p,.finale-resume-card li{font-size:12px;line-height:1.72;color:#c0cdd1}
 .finale-resume-card p{margin:8px 0}
 .finale-resume-card ul{padding-left:18px;margin:10px 0}
@@ -937,6 +944,7 @@ body>.journey-rail>*{width:min(100%,920px);margin-inline:auto}
 }
 @media(max-height:720px) and (max-width:600px) and (orientation:portrait){
   #intro .intro-art,#intro .intro-hero .portrait,#intro .eyebrow{display:none}
+  #intro .intro-nav{gap:6px}
   #intro .intro-nav .portrait{display:block}
   #intro .intro-hero{display:flex}
   #intro .intro-actions{gap:4px 12px}

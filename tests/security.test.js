@@ -5,8 +5,8 @@ import { getTrustedProjectUrl } from "../src/security.js";
 
 test("only canonical HTTPS repositories from the public allowlist are accepted", () => {
   assert.equal(
-    getTrustedProjectUrl("https://github.com/PatilPranav13-coder/Medha"),
-    "https://github.com/PatilPranav13-coder/Medha"
+    getTrustedProjectUrl("https://github.com/PatilPranav13-coder/Nivaru"),
+    "https://github.com/PatilPranav13-coder/Nivaru"
   );
   assert.equal(
     getTrustedProjectUrl("https://github.com/PatilPranav13-coder/satellite-conjunction-ai-lab"),
@@ -18,17 +18,17 @@ test("only canonical HTTPS repositories from the public allowlist are accepted",
 test("unsafe schemes, hosts, credentials, ports, queries, fragments and paths are rejected", () => {
   const invalid = [
     "javascript:alert(1)",
-    "http://github.com/PatilPranav13-coder/Medha",
-    "https://evil.example/PatilPranav13-coder/Medha",
-    "https://github.com.evil.example/PatilPranav13-coder/Medha",
-    "https://user:password@github.com/PatilPranav13-coder/Medha",
-    "https://github.com:444/PatilPranav13-coder/Medha",
-    "https://github.com/attacker/Medha",
-    "https://github.com/PatilPranav13-coder/Medha?redirect=evil",
-    "https://github.com/PatilPranav13-coder/Medha#fragment",
-    "https://github.com/PatilPranav13-coder/Medha/issues",
-    "https://github.com//PatilPranav13-coder/Medha",
-    "https://github.com/PatilPranav13-coder/Medha/",
+    "http://github.com/PatilPranav13-coder/Nivaru",
+    "https://evil.example/PatilPranav13-coder/Nivaru",
+    "https://github.com.evil.example/PatilPranav13-coder/Nivaru",
+    "https://user:password@github.com/PatilPranav13-coder/Nivaru",
+    "https://github.com:444/PatilPranav13-coder/Nivaru",
+    "https://github.com/attacker/Nivaru",
+    "https://github.com/PatilPranav13-coder/Nivaru?redirect=evil",
+    "https://github.com/PatilPranav13-coder/Nivaru#fragment",
+    "https://github.com/PatilPranav13-coder/Nivaru/issues",
+    "https://github.com//PatilPranav13-coder/Nivaru",
+    "https://github.com/PatilPranav13-coder/Nivaru/",
     "data:text/html,<script>alert(1)</script>",
     null,
     {},
@@ -126,4 +126,15 @@ test("training mission requires the Archive reflection and limits raycast distan
 test("validation workflow concurrency is isolated per ref", async () => {
   const workflow = await readFile(new URL("../.github/workflows/pages.yml", import.meta.url), "utf8");
   assert.match(workflow, /group: validate-game-\$\{\{ github\.ref \}\}/);
+});
+
+test("the Nivaru project card and both resumes use the approved repository URL", async () => {
+  const { projects } = await import("../src/content.js");
+  const project = projects.find(p => p.name === "Nivaru AI");
+  const url = "https://github.com/PatilPranav13-coder/Nivaru";
+  assert.equal(getTrustedProjectUrl(project.url), url);
+  for (const page of ["index.html", "resume.html"]) {
+    const html = await readFile(new URL("../" + page, import.meta.url), "utf8");
+    assert.ok(html.includes('href="' + url + '"'));
+  }
 });

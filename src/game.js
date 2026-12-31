@@ -1,4 +1,4 @@
-import { makeTrackers } from "./tracker.js?v=15";
+import { makeTrackers } from "./tracker.js?v=16";
 import { drawCover } from "./covers.js?v=9";
 import { configureSurfaces, finish, bevel } from "./surfaces.js?v=7";
 import { promenade, nightGlow, poolDetails } from "./town.js?v=7";
@@ -9,14 +9,14 @@ import { createArcade } from "./arcade.js?v=10";
 
 let THREE,animatePool;
 const THREE_MODULE_URL = "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js";
-import { chapters, projects } from "./content.js?v=14";
+import { chapters, projects } from "./content.js?v=15";
 import {
   LEVELS, STAR_COUNT, INNER_OBSTACLES, advance,
   parseProgressPayload, normaliseProgress, canOpenChapter, canEnterTrainingGround, pageKey
-} from "./progress.js?v=15";
+} from "./progress.js?v=16";
 import { createSky, detailPavilion, dressExplorer } from "./scenery.js?v=7";
 import { shouldRunRenderLoop, renderProfile, createFrameBudget } from "./runtime.js?v=3";
-import { getTrustedProjectUrl, getTrustedProjectPageUrl } from "./security.js?v=13";
+import { getTrustedProjectUrl, getTrustedProjectPageUrl } from "./security.js?v=14";
 import { createJourneyReplay, restoreJourneyReplay } from "./journey-session.js?v=1";
 import { startFinaleCelebration } from "./finale.js?v=1";
 import { getNearbyCells, distanceToCellBounds } from "./streaming.js";
@@ -1734,14 +1734,11 @@ function pendingStory() {
 
 function refreshMenu(){
   const pending = pendingStory();
-  // Home always marks the beginning of a new visitor journey. A saved journey
-  // remains separately resumable and is never cleared by the main button.
-  activeJourneyLevel = 0;
-  setStartButtonLabel(completed===0 && stars>0 ? "Resume Skyway" : "Start Journey");
-  $("resumeButton").textContent = pending
-    ? "Continue story · " + chapters.find(chapter=>chapter.id===pending).name
-    : "Continue saved journey";
-  $("resumeButton").hidden = completed === 0;
+  activeJourneyLevel = pending
+    ? LEVELS.findIndex(level => level.chapters.includes(pending))
+    : Math.min(completed, LEVELS.length - 1);
+  setStartButtonLabel(completed > 0 ? "Continue journey" : stars > 0 ? "Resume Skyway" : "Start Journey");
+  $("replayButton").hidden = completed === 0;
   $("cityButton").textContent = "Explore city";
   $("cityButton").hidden = completed === 0 || Boolean(lite) || Boolean(pending);
   updateTracks(completed,viewedPages,false,activeJourneyLevel,{stars});
@@ -1762,7 +1759,7 @@ async function importEngine(){
 
 async function beginGame(event) {
   const source=event?.currentTarget;
-  const isNewJourney=source===$("startButton");
+  const isReplay = source === $("replayButton");
   const isCity=source===$("cityButton");
   const requestedLevel=source?.hasAttribute("data-level")?Number(source.dataset.level):null;
 
@@ -1772,9 +1769,8 @@ async function beginGame(event) {
       (!Number.isInteger(requestedLevel) || requestedLevel<0 ||
        requestedLevel>=LEVELS.length || requestedLevel>completed)) return;
 
-  // Start Journey replays the campaign in memory. The saved level count,
-  // checkpoints, cleared obstacles and read-page set remain untouched.
-  if(isNewJourney && completed>0 && !beginReplayJourney())return;
+  // Only the explicit replay action creates a temporary campaign.
+  if (isReplay && !beginReplayJourney()) return;
 
   startupPromise = (async () => {
     const startupAt = performance.now();
@@ -1782,14 +1778,14 @@ async function beginGame(event) {
     $("startButton").disabled = true;
     setStartButtonLabel("Preparing your world…");
     $("errorMessage").hidden = true;
-    setLoadingStage("Preparing your world", "Loading the 3D engine only when you enter.", 8);
+    setLoadingStage("Preparing your world", "Loading the 3D world…", 8);
     $("loading").hidden = false;
 
     loadingTicker = window.setInterval(() => {
       const elapsed = performance.now() - startupStartedAt;
       $("loadingElapsed").textContent = (elapsed / 1000).toFixed(1) + "s";
       if (elapsed > 10000 && !lite) {
-        $("loadingDetail").textContent = "Taking longer than the 10-second target on this device or connection. The world is still loading.";
+        $("loadingDetail").textContent = "Still loading the city. Thanks for waiting.";
       }
     }, 200);
 
@@ -1797,7 +1793,7 @@ async function beginGame(event) {
       if (!environmentReady) {
         let deadline;
         try{
-          setLoadingStage("Loading the 3D engine", "Downloading the graphics engine from the pinned CDN.", 18);
+          setLoadingStage("Preparing your world", "Loading the 3D world…", 18);
           const engineStartedAt = performance.now();
           const threeModule = await Promise.race([
             importEngine(),
@@ -1805,7 +1801,7 @@ async function beginGame(event) {
           ]);
           engineLoadMs = Math.round(performance.now() - engineStartedAt);
           initialiseThreeRuntime(threeModule);
-          setLoadingStage("Building the city", "Creating the plaza, chapter pavilions and character.", 54);
+          setLoadingStage("Building the city", "Getting the plaza and your character ready…", 54);
 
           await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
           const worldBuildStartedAt = performance.now();
@@ -1845,7 +1841,7 @@ async function beginGame(event) {
       if(isCity && !lite) {
         approachLevel();
       } else {
-        const resumeStory = isNewJourney ? null : pendingStory();
+        const resumeStory = pendingStory();
         if (resumeStory) openChapter(resumeStory, true, false);
         else if (requestedLevel!==null && requestedLevel<completed) startPractice(requestedLevel);
         else playCurrent();
@@ -2151,11 +2147,9 @@ function boot() {
   window.addEventListener("keydown",event=>{
     if(!started && event.code==="Escape" && !$("storyPanel").hidden)closePanels();
   });
-  // Home is always the first screen. Start Journey begins at Level 1; visitors
-  // with existing progress can resume it using the secondary Home action.
   $("startButton").addEventListener("click", beginGame);
   $("finaleHomeButton").addEventListener("click", returnHome);
-  $("resumeButton").addEventListener("click", beginGame);
+  $("replayButton").addEventListener("click", beginGame);
   $("cityButton").addEventListener("click",beginGame);
   gameTiles.forEach((tile,index)=>{
     tile.addEventListener("click",beginGame);
@@ -2163,7 +2157,7 @@ function boot() {
   });
   refreshMenu();
   updateProgress();
-  setLoadingStage("Preparing your world", "The 3D engine will load when you enter.", 0);
+  setLoadingStage("Preparing your world", "Loading the 3D world…", 0);
   // Every visit lands on Home. The visitor deliberately starts or resumes the journey.
 }
 

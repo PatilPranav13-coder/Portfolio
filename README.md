@@ -3,9 +3,13 @@
 
 Explore a 3D city, solve five challenges in sequence and unlock seven stories about Pranav Patil.
 
-[Open the games](https://patilpranav13-coder.github.io/Portfolio/)
+[Open the games](https://patilpranav13-coder.github.io/Portfolio/) · [View resume](https://patilpranav13-coder.github.io/Portfolio/resume.html)
 
-Choose **Start Journey** on the home page to replay the campaign from Level 1 without changing saved progress. The replay exists only for the current visit; leaving or refreshing restores the saved level count, checkpoints, cleared obstacles and viewed pages. Use **Continue saved journey** to resume the saved checkpoint or an unfinished story. Walk into the Beginning pavilion and interact with its glowing portal to start Skyway. Later challenges begin at their active pavilions. Winning a challenge unlocks its story; all stories assigned to that level must be read before the next game unlocks. **Replay** opens a cleared game without changing saved progress. The **Games** button returns home.
+**View resume** opens a static page with contact details and the full résumé. It works without JavaScript or game progress.
+
+Choose **Start Journey** to begin. **Resume Skyway** returns to a saved sector in Level 1. After the first win, **Continue journey** opens an unfinished story or the next game and saves your progress. **Replay from start (not saved)** starts a temporary journey from Level 1.
+
+Walk into the Beginning pavilion and interact with its glowing portal to start Skyway. Later challenges begin at their active pavilions. Winning a challenge unlocks its story; all stories assigned to that level must be read before the next game unlocks. **Replay** opens a cleared game without changing saved progress. The **Games** button returns home.
 
 ### Your journey
 
@@ -106,7 +110,7 @@ The game generates its own texture maps on demand for the plaza, foliage, explor
 
 ### Startup-performance architecture (v0.5.0)
 - The opening page does not create a WebGL context while the initial HTML and JavaScript are loading.
-- Every visit starts on Home. The visitor chooses **Start Journey** to enter the world; saved progress is resumed only after that click.
+- Every visit starts on Home. Only a game action loads the 3D world.
 - Level 1 starts outside the Beginning pavilion. The visitor must enter the structure and activate its portal before Skyway begins.
 - Three.js 0.187.0 is dynamically imported after app boot, with a timeout fallback to the local 2D renderer.
 - The city is generated on demand after that click; the loading overlay reports real startup stages and elapsed time.
@@ -128,7 +132,7 @@ The game generates its own texture maps on demand for the plaza, foliage, explor
 
 ### Persistent level timeline (v0.12.0)
 - The five-level tracker stays visible in the game header and alongside or below each story.
-- The portrait marker starts on Level 1 and tracks the active game/story checkpoint, not merely the next unlocked level.
+- The portrait marker follows the saved game or unfinished story on Home and moves with the active game or story during play.
 - Each level follows the same sequence: complete its game, read all stories assigned to it, then enter the next game.
 - Returning visitors resume an unread story before advancing to the next game.
 - The five game levels are Skyway, Orbit Match, Power Grid, Echo Chamber and Pulse Arena; together they unlock seven stories.
@@ -146,9 +150,9 @@ Project cards provide a live deployment link when one is verified, plus a separa
 
 
 ### Non-destructive journey replay (v0.16.0)
-- **Start Journey** begins a temporary replay from Level 1 without deleting or overwriting the saved journey.
+- **Replay from start (not saved)** begins a temporary replay from Level 1 without deleting or overwriting the saved journey.
 - Replay wins and page reads advance the temporary campaign so every level and story can be experienced in order.
-- Returning Home restores the saved campaign. **Continue saved journey** resumes its saved story or next uncompleted level.
+- Returning Home restores the saved campaign. **Continue journey** resumes its saved story or next uncompleted level.
 - Refreshing during a replay loads the original saved progress because replay changes are never written to LocalStorage.
 
 

@@ -1,5 +1,5 @@
-import { chapters } from "./content.js?v=14";
-import { LEVELS, STAR_COUNT, readingProgress } from "./progress.js?v=15";
+import { chapters } from "./content.js?v=15";
+import { LEVELS, STAR_COUNT, readingProgress } from "./progress.js?v=16";
 
 function node(tag, className, text="") {
   const element = document.createElement(tag);
@@ -41,7 +41,7 @@ function makeTrack(root, openLevel) {
   marker.setAttribute("aria-hidden", "true");
 
   const photo = node("img", "journey-face");
-  photo.src = "./pranav.jpg";
+  photo.src = "./pranav.webp";
   photo.alt = "";
   photo.width = photo.height = 40;
 

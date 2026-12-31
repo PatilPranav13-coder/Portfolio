@@ -32,16 +32,18 @@ test("the changed game modules use fresh cache keys together", async () => {
   const skyway = await read("../src/skyway.js");
   const challenges = await read("../src/challenges.js");
   const progress = await read("../src/progress.js");
-  assert.match(html, /src\/game\.js\?v=22/);
-  assert.match(html, /styles\.css\?v=14/);
+  assert.match(html, /src\/game\.js\?v=23/);
+  assert.match(html, /styles\.css\?v=15/);
   assert.match(game, /runtime\.js\?v=3/);
   assert.match(game, /lite\.js\?v=12/);
-  assert.match(game, /tracker\.js\?v=15/);
+  assert.match(game, /tracker\.js\?v=16/);
   assert.match(game, /journey-session\.js\?v=1/);
   assert.match(game, /finale\.js\?v=1/);
   assert.match(game, /challenges\.js\?v=12/);
   assert.match(game, /skyway\.js\?v=13/);
-  assert.match(tracker, /progress\.js\?v=15/);
+  assert.match(game, /security\.js\?v=14/);
+  for (const source of [game, tracker]) assert.match(source, /progress\.js\?v=16/);
+  for (const source of [game, tracker, progress]) assert.match(source, /content\.js\?v=15/);
   assert.match(skyway, /trials\.js\?v=10/);
   assert.match(challenges, /boards\.js\?v=10/);
   assert.match(game, /arcade\.js\?v=10/);
@@ -68,27 +70,28 @@ test("the 3D journey enters each active pavilion before launching its challenge"
 
 
 
-test("Start Journey replays Level 1 without resetting saved progress", async () => {
+test("the main journey saves progress and only an explicit replay creates a temporary session", async () => {
   const game = await read("../src/game.js");
   const home = game.slice(game.indexOf("function refreshMenu()"), game.indexOf("\nasync function importEngine()"));
   const start = game.slice(game.indexOf("async function beginGame(event)"), game.indexOf("\nfunction returnHome()"));
   assert.match(game, /createJourneyReplay/);
   assert.match(game, /restoreJourneyReplay/);
   assert.match(game, /if\(practice \|\| journeyReplay\)return/);
-  assert.match(home, /setStartButtonLabel\(completed===0 && stars>0 \? "Resume Skyway" : "Start Journey"\)/);
-  assert.match(home, /resumeButton/);
+  assert.match(home, /setStartButtonLabel\(completed > 0 \? "Continue journey" : stars > 0 \? "Resume Skyway" : "Start Journey"\)/);
+  assert.match(home, /\$\("replayButton"\)\.hidden = completed === 0/);
   assert.doesNotMatch(start, /window\.confirm/);
   assert.doesNotMatch(start, /viewedPages\.clear\(\)|clearedObstacles\.clear\(\)|localStorage\.removeItem/);
-  assert.match(start, /isNewJourney && completed>0 && !beginReplayJourney\(\)/);
-  assert.match(start, /const resumeStory = isNewJourney \? null : pendingStory\(\)/);
+  assert.match(start, /const isReplay = source === \$\("replayButton"\)/);
+  assert.match(start, /if \(isReplay && !beginReplayJourney\(\)\) return/);
+  assert.match(start, /const resumeStory = pendingStory\(\);\s*if \(resumeStory\) openChapter\(resumeStory, true, false\)/);
 });
 
-test("a saved journey has a separate Continue action, and Explore City remains available", async () => {
+test("the secondary replay warns that progress is temporary, and Explore city stays available", async () => {
   const html = await read("../index.html");
   const game = await read("../src/game.js");
-  assert.match(html, /id="resumeButton"/);
+  assert.match(html, /id="replayButton"[^>]*hidden>Replay from start \(not saved\)<\/button>/);
   assert.match(html, /id="cityButton" class="city-link" hidden>Explore city/);
-  assert.match(game, /\$\("resumeButton"\)\.addEventListener\("click", beginGame\)/);
+  assert.match(game, /\$\("replayButton"\)\.addEventListener\("click", beginGame\)/);
   assert.match(game, /isCity && !lite/);
   assert.match(game, /else if \(requestedLevel!==null && requestedLevel<completed\) startPractice\(requestedLevel\)/);
 });
@@ -107,7 +110,7 @@ test("the final cleared story reveals the résumé finale only after every unloc
   assert.match(html, /Congratulations,/);
   assert.match(html, /you have explored/);
   assert.match(html, /Pranav Patil/);
-  assert.match(html, /src="\.\/pranav\.jpg"/);
+  assert.match(html, /src="\.\/pranav\.webp"/);
   for (const section of ["PROFILE","EDUCATION","SELECTED RESEARCH","AI &amp; SOFTWARE","DATA &amp; PRODUCTIVITY","COMPETITIONS &amp; ACTIVITIES","TEACHING &amp; ENTREPRENEURIAL EXPERIENCE","TECHNICAL &amp; RESEARCH SKILLS"]) {
     assert.ok(html.includes(section), "Missing résumé section: " + section);
   }

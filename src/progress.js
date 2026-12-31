@@ -1,4 +1,4 @@
-import {chapters} from "./content.js?v=14";
+import {chapters} from "./content.js?v=15";
 import {completedTrial, SECTIONS} from "./trials.js?v=10";
 export const MAX_PROGRESS_PAYLOAD_LENGTH = 8192;
 export const LEVELS = [

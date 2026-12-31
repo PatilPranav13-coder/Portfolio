@@ -16,7 +16,7 @@ test("the global timeline lists every game level and is shared outside the game 
   assert.ok(!html.includes('id="storyTrack"'));
   assert.ok(!html.includes('id="journalTrack"'));
   assert.match(tracker, /LEVELS\.map\(\(level, index\) =>/);
-  assert.match(tracker, /photo\.src = "\.\/pranav\.jpg"/);
+  assert.match(tracker, /photo\.src = "\.\/pranav\.webp"/);
   for (const [i, level] of LEVELS.entries()) {
     assert.ok(level.game, "Level " + (i + 1) + " must have a named game");
     assert.ok(level.chapters.length > 0, "Level " + (i + 1) + " must unlock at least one story");

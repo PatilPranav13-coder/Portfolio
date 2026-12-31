@@ -50,6 +50,7 @@ test("loading overlay is hidden initially and exposes real startup progress", as
   assert.match(html, /id="loadingTitle"/);
   assert.match(html, /id="loadingDetail"/);
   assert.match(html, /id="loadingElapsed"/);
+  assert.doesNotMatch(html + game, /10 SEC TARGET|pinned CDN|10-second target/i);
   assert.match(game, /performance\.now\(\) - startupStartedAt/);
   assert.match(game, /window\.__PRANAV_STARTUP__/);
   assert.match(game, /targetMs: 10000/);
