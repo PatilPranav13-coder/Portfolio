@@ -1,5 +1,5 @@
 import {backdrop,emblem} from "./art.js?v=8";
-import {chime} from "./challenges.js?v=11";
+import {chime} from "./challenges.js?v=12";
 
 // Local Canvas rendering for browsers that cannot start the WebGL world.
 // It uses the same Skyway simulation, puzzle rules, chapter gates and save.

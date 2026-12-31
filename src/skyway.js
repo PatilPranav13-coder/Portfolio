@@ -1,6 +1,6 @@
 import { createStars } from "./scenery.js?v=7";
 import { finish,halo,contact } from "./surfaces.js?v=7";
-import { chime } from "./challenges.js?v=11";
+import { chime } from "./challenges.js?v=12";
 import { buildRoute, gateResult, jumpHeight, PER_SECTION, SECTIONS, skywayActiveState } from "./trials.js?v=10";
 
 const $=id=>document.getElementById(id);

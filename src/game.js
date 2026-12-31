@@ -3,9 +3,9 @@ import { drawCover } from "./covers.js?v=9";
 import { configureSurfaces, finish, bevel } from "./surfaces.js?v=7";
 import { promenade, nightGlow, poolDetails } from "./town.js?v=7";
 import { showPages, postcard } from "./album.js?v=11";
-import { mountTask, chime } from "./challenges.js?v=11";
-import { skyRun } from "./skyway.js?v=12";
-import { createArcade } from "./arcade.js?v=9";
+import { mountTask, chime } from "./challenges.js?v=12";
+import { skyRun } from "./skyway.js?v=13";
+import { createArcade } from "./arcade.js?v=10";
 
 let THREE,animatePool;
 const THREE_MODULE_URL = "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js";
@@ -1813,7 +1813,7 @@ async function beginGame(event) {
           worldBuildMs = Math.round(performance.now() - worldBuildStartedAt);
         }catch(error){
           console.warn("Switching to the local 2D games.",error);
-          const {createLiteRenderer}=await import("./lite.js?v=11");
+          const {createLiteRenderer}=await import("./lite.js?v=12");
           renderer?.dispose?.();
           scene=camera=sky=player=null;
           renderer=lite=createLiteRenderer();

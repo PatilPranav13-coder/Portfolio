@@ -103,12 +103,15 @@ export function boardView({T,renderer,dispose},kind,panel,options){
   function tick(now){
     frame=requestAnimationFrame(tick);
     if(document.hidden)return;
-    if(layout)align();
+    const realigned=layout;
+    if(realigned)align();
     const delta=Math.max(.01,Math.min(.09,(now-last)/1000));last=now;
     const signature=items.map(({button:b})=>[b.dataset.turns,b.dataset.state,b.matches(":hover:not(:disabled)")].join(",")).join("/");
     if(previous!==signature){dirty=true;previous=signature;}
     if(!dirty)return;
-    dirty=false;
+    // WebKit can discard the first frame after the canvas changes size.
+    // Present the aligned board once more, even with reduced motion.
+    dirty=realigned;
     for(const t of items){
       const {button:b,body,shine}=t,s=b.dataset.state,hot=s==="lit";
       const target=kind==="memory"?(s==="down"?0:Math.PI):kind==="build"?-Number(b.dataset.turns)*Math.PI/2:0;
