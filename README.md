@@ -15,7 +15,7 @@ Win a game to open its stories and unlock the next game. The photo marker shows 
 
 | Level | Task | Stories earned |
 | --- | --- | --- |
-| 1 · The Beginning | Run the Skyway, collect twelve stars and jump over gold bars | The Beginning |
+| 1 · The Beginning | Run the Skyway, collect twenty stars and jump over gold bars | The Beginning |
 | 2 · The Academy | Match three pairs, then six. Each deck has one two-second scan | The Academy and The Curiosity Centre |
 | 3 · Research & Innovation | Power the 3×3 circuit and the branching 4×4 board. Gold contacts stay fixed | Research & Innovation and the project collection |
 | 4 · The Archive | Repeat three notes, then four. Reverse five notes and decide how to handle a flawed prototype | The Heritage Archives and The Principles Archive |
@@ -26,6 +26,12 @@ Turn the illustrated pages with topic tabs, arrows or a swipe. The bottom button
 The moon and sun switch the interface and the city lighting. The default follows the device's color preference. Sound is optional and starts off. Theme, sound and the arena best score are saved locally.
 
 Each browser saves completed tasks, completed Skyway sectors, cleared robots and viewed pages under `pranav-experience-levels-v1`. Previous wins still count. Earlier versions did not record which pages you viewed. Puzzles restart when closed.
+
+### Playing on a phone or tablet
+
+Hold the up arrow to approach the active portal. Movement stops when the Start button appears. Tap Start to enter, or press a direction again to walk away. Drag the scene with another finger to turn. In Pulse Arena, tap a robot to shoot or hold Fire while aiming.
+
+The tracker sits below the home screen and stories. Tap a completed level there to reread it. During play, the same photo and five stops move into the header. Tap the level count to open the journal. Rotate the device at any time to change layouts.
 
 ### Skyway controls
 
@@ -119,7 +125,7 @@ The game generates its own texture maps on demand for the plaza, foliage, explor
 
 
 ### Persistent level timeline (v0.12.0)
-- A single vertical five-level rail remains visible while the visitor plays a game or reads its unlocked story.
+- The five-level tracker stays visible in the game header and alongside or below each story.
 - The portrait marker starts on Level 1 and tracks the active game/story checkpoint, not merely the next unlocked level.
 - Each level follows the same sequence: complete its game, read all stories assigned to it, then enter the next game.
 - Returning visitors resume an unread story before advancing to the next game.

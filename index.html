@@ -18,7 +18,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.core.js; style-src 'self'; style-src-attr 'none'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
   <title>Come and Explore Pranav's Life Adventure!</title>
   <link rel="icon" type="image/svg+xml" sizes="any" href="./favicon.svg">
-  <link rel="stylesheet" href="./styles.css?v=12">
+  <link rel="stylesheet" href="./styles.css?v=13">
 </head>
 <body>
   <aside id="journeyRail" class="journey-rail" aria-label="Game level progression">
@@ -85,7 +85,7 @@
       <aside class="quest-card">
         <div class="card-kicker"><span class="live-dot"></span> YOUR JOURNEY</div>
         <div class="quest-title" id="questTitle">A curious beginning</div>
-        <p id="questDescription">Collect all twelve Skyway stars.</p>
+        <p id="questDescription">Collect all twenty Skyway stars.</p>
         <div class="progress-track"><span id="progressBar"></span></div>
         <div class="progress-caption"><span id="progressText">0 / 5 LEVELS</span><span id="progressPercent">0%</span></div>
         <button id="guideButton" class="guide-button">Return to level path</button>
@@ -361,6 +361,6 @@
     </div>
     <div id="errorMessage" class="error-message" hidden> The 3D world could not be loaded. Check your internet connection, confirm WebGL is enabled, and refresh the page.</div>
   </main>
-  <script type="module" src="./src/game.js?v=19"></script>
+  <script type="module" src="./src/game.js?v=20"></script>
 </body>
 </html>
