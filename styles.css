@@ -735,33 +735,6 @@ body>.journey-rail{
 }
 body>.journey-rail>*{width:min(100%,920px);margin-inline:auto}
 .rail-progress{padding-inline:10px}
-@media(min-width:1101px) and (min-height:601px) and (not (any-pointer:coarse)){
-  :root{--journey-rail-width:220px}
-  body>.journey-rail{
-    inset:0 auto 0 0;width:var(--journey-rail-width);height:auto;
-    padding:clamp(18px,3vh,34px) 17px 16px;overflow-y:auto;overscroll-behavior:contain;
-    box-shadow:8px 0 28px #10202b10;border-top:none;border-right:1px solid var(--line)
-  }
-  .rail-brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit;font:800 9px/1.2 var(--display);letter-spacing:.1em}
-  .rail-brand .brand-mark{width:34px;height:34px;border:1px solid var(--line);border-radius:50%;font:700 16px var(--display);letter-spacing:-.08em}
-  .rail-heading{display:grid;gap:7px;margin:clamp(18px,4vh,48px) 0 12px}
-  .rail-eyebrow{font:750 9px var(--display);letter-spacing:.18em;color:var(--deep)}
-  .rail-heading strong{font:650 clamp(21px,2vw,27px)/1.08 var(--display);letter-spacing:-.055em}
-  body>.journey-rail .journey-track{--row:clamp(64px,10vh,76px);--face:42px;flex:1;min-height:calc(var(--row)*5);margin-block:4px 12px}
-  body>.journey-rail .journey-stops{grid-template-columns:1fr;grid-auto-rows:var(--row)}
-  body>.journey-rail .journey-stop{flex-direction:row;gap:19px;text-align:left;padding-left:9px}
-  body>.journey-rail .journey-game{font-size:13px}
-  .journey-state{display:block}
-  body>.journey-rail .journey-pin{margin:0}
-  body>.journey-rail .journey-marker{left:21px;top:calc(var(--active-index)*var(--row) + (var(--row) - var(--face))/2);transition:top .6s ease}
-  body>.journey-rail .journey-path:before,body>.journey-rail .journey-path:after{left:20px;top:calc(var(--row)/2);width:3px;height:calc(var(--row)*4)}
-  body>.journey-rail .journey-path:after{height:calc(var(--active-index)*var(--row));transition:height .6s ease}
-  .rail-progress{display:grid;padding:12px 0;border-top:1px solid var(--line)}
-  .rail-footer{display:flex;align-items:center;gap:5px;font:750 8px var(--display);letter-spacing:.07em;color:var(--copy);white-space:nowrap}
-  .rail-live-dot{width:6px;height:6px;border-radius:50%;background:#3c9c79;box-shadow:0 0 0 3px #3c9c7922}
-  #intro{margin-left:var(--journey-rail-width);width:calc(100% - var(--journey-rail-width));padding-inline:clamp(20px,4.5vw,70px)}
-  #storyPanel,#journalPanel{padding-left:calc(var(--journey-rail-width) + 22px)}
-}
 .journey-rail.compact{background:none;flex:1;max-width:260px;min-width:0;justify-content:center;align-self:center}
 .compact :is(.rail-brand,.rail-heading,.rail-footer,.rail-progress,.journey-copy){display:none}
 .compact .journey-track{--face:34px}
@@ -1115,4 +1088,60 @@ body>.journey-rail>*{width:min(100%,920px);margin-inline:auto}
   #puzzleFeedback{margin:4px 0;min-height:0}
   #taskOptions[data-mode=echo]{width:min(85%,calc(100dvh - var(--bar) - var(--safe-bottom) - 30px))}
   #taskOptions[data-mode=circuit]{width:min(calc(100% - 68px),calc(100dvh - var(--bar) - var(--safe-bottom) - 30px))}
+}
+
+/* A wide playfield keeps the complete journey visible, including on
+   touchscreen laptops. The city, boards and arena all start beside it. */
+@media(min-width:960px) and (min-height:500px){
+  :root{--journey-rail-width:220px}
+  body>.journey-rail{
+    inset:0 auto 0 0;width:var(--journey-rail-width);height:auto;
+    padding:calc(14px + var(--safe-top)) 17px calc(14px + var(--safe-bottom)) calc(17px + var(--safe-left));overflow-y:auto;overscroll-behavior:contain;
+    box-shadow:8px 0 28px #10202b10;border-top:none;border-right:1px solid var(--line)
+  }
+  body>.journey-rail .rail-brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit;font:800 10px/1.2 var(--display);letter-spacing:.1em}
+  .rail-brand .brand-mark{width:34px;height:34px;border:1px solid var(--line);border-radius:50%;font:700 16px var(--display);letter-spacing:-.08em}
+  .rail-heading{display:grid;gap:6px;margin:clamp(14px,3vh,32px) 0 10px}
+  .rail-eyebrow{font:750 10px var(--display);letter-spacing:.18em;color:var(--deep)}
+  .rail-heading strong{font:650 clamp(21px,2vw,27px)/1.08 var(--display);letter-spacing:-.055em}
+  body>.journey-rail .journey-track{--row:clamp(52px,10vh,78px);--face:42px;flex:1;min-height:calc(var(--row)*5);margin-block:4px 12px}
+  body>.journey-rail .journey-stops{grid-template-columns:1fr;grid-auto-rows:var(--row)}
+  body>.journey-rail .journey-stop{flex-direction:row;gap:17px;text-align:left;padding-left:9px}
+  .journey-copy{position:static;gap:4px}
+  .journey-label{font-size:11px}
+  body>.journey-rail .journey-game{display:block;font-size:14px}
+  .journey-stop[data-state=won] .journey-label,.journey-stop[aria-current] .journey-game{color:var(--accent)}
+  .journey-state{display:block;font-size:10px}
+  body>.journey-rail .journey-pin{margin:0}
+  body>.journey-rail .journey-marker{left:21px;top:calc(var(--active-index)*var(--row) + (var(--row) - var(--face))/2);transition:top .6s ease}
+  body>.journey-rail .journey-path:before,body>.journey-rail .journey-path:after{left:20px;top:calc(var(--row)/2);width:3px;height:calc(var(--row)*4)}
+  body>.journey-rail .journey-path:after{height:calc(var(--active-index)*var(--row));transition:height .6s ease}
+  .rail-progress{display:grid;justify-content:start;gap:5px;font-size:12px;padding:12px 0;border-top:1px solid var(--line)}
+  .rail-footer{display:flex;align-items:center;gap:5px;font:750 8px var(--display);letter-spacing:.07em;color:var(--copy);white-space:nowrap}
+  .rail-live-dot{width:6px;height:6px;border-radius:50%;background:#3c9c79;box-shadow:0 0 0 3px #3c9c7922}
+  #intro{height:100%;margin-left:var(--journey-rail-width);width:calc(100% - var(--journey-rail-width));padding-inline:clamp(20px,4vw,70px)}
+  #game,#puzzlePanel{left:var(--journey-rail-width)}
+  #puzzleHome{left:calc(var(--journey-rail-width) + 10px)}
+  #storyPanel,#journalPanel{padding:16px 16px 16px calc(var(--journey-rail-width) + 16px)}
+}
+@media(min-width:960px) and (min-height:500px) and (max-height:660px){
+  body>.journey-rail{padding-block:9px}
+  .rail-heading{gap:3px;margin:9px 0 4px}
+  .rail-heading strong{font-size:19px}
+  body>.journey-rail .journey-track{margin:2px 0 6px}
+  body>.journey-rail .journey-stop{height:var(--row)}
+  .journey-copy{gap:2px}
+  body>.journey-rail .journey-game{font-size:13px}
+  .rail-progress{padding-block:7px;gap:2px}
+}
+@media(min-width:960px) and (max-width:1200px) and (min-height:500px){
+  #intro h1{font-size:clamp(30px,min(4vw,6.25dvh),47px)}
+  #intro .intro-actions{gap:5px 12px}
+  #intro .intro-copy{font-size:16px}
+  #intro .intro-hero .portrait{max-width:24vw}
+  #puzzleTitle{font-size:clamp(32px,4vw,47px)}
+  #puzzlePanel{padding-inline:3vw}
+  #runHud .run-actions{gap:6px}
+  #runHud .run-actions button{padding-inline:10px}
+  #runHud #runCue{font-size:13px;padding-inline:12px}
 }

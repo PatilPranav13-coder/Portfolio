@@ -22,13 +22,16 @@ export function boardView({T,renderer,dispose},kind,panel,options){
   const measure=()=>{layout=dirty=true;};
   const observe=new ResizeObserver(measure);
   observe.observe(options);observe.observe(panel.querySelector(".trial"));
-  window.addEventListener("resize",measure);
+  observe.observe(renderer.domElement);
+  renderer.domElement.addEventListener("webglcontextrestored",measure);
+  document.addEventListener("visibilitychange",measure);
   panel.addEventListener("scroll",measure);
   function align(){
-    layout=false;camera.right=innerWidth;camera.top=innerHeight;camera.updateProjectionMatrix();
+    const area=renderer.domElement.getBoundingClientRect();
+    layout=false;camera.right=area.width;camera.top=area.height;camera.updateProjectionMatrix();
     for(const tile of items){
       const r=tile.button.getBoundingClientRect();
-      tile.root.position.set(r.left+r.width/2,innerHeight-r.top-r.height/2,0);
+      tile.root.position.set(r.left-area.left+r.width/2,area.bottom-r.top-r.height/2,0);
       tile.root.scale.setScalar(Math.min(r.width,r.height));
     }
   }
@@ -136,7 +139,9 @@ export function boardView({T,renderer,dispose},kind,panel,options){
   return {build,dispose(){
     cancelAnimationFrame(frame);
     observe.disconnect();
-    window.removeEventListener("resize",measure);panel.removeEventListener("scroll",measure);
+    renderer.domElement.removeEventListener("webglcontextrestored",measure);
+    document.removeEventListener("visibilitychange",measure);
+    panel.removeEventListener("scroll",measure);
     stage.background.dispose();dispose(stage);items=[];
   }};
 }

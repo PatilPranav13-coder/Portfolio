@@ -3,9 +3,9 @@ import { drawCover } from "./covers.js?v=9";
 import { configureSurfaces, finish, bevel } from "./surfaces.js?v=7";
 import { promenade, nightGlow, poolDetails } from "./town.js?v=7";
 import { showPages, postcard } from "./album.js?v=11";
-import { mountTask, chime } from "./challenges.js?v=10";
-import { skyRun } from "./skyway.js?v=11";
-import { createArcade } from "./arcade.js?v=8";
+import { mountTask, chime } from "./challenges.js?v=11";
+import { skyRun } from "./skyway.js?v=12";
+import { createArcade } from "./arcade.js?v=9";
 
 let THREE,animatePool;
 const THREE_MODULE_URL = "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js";
@@ -15,7 +15,7 @@ import {
   parseProgressPayload, normaliseProgress, canOpenChapter, canEnterTrainingGround, pageKey
 } from "./progress.js?v=15";
 import { createSky, detailPavilion, dressExplorer } from "./scenery.js?v=7";
-import { shouldRunRenderLoop, renderProfile } from "./runtime.js?v=2";
+import { shouldRunRenderLoop, renderProfile, createFrameBudget } from "./runtime.js?v=3";
 import { getTrustedProjectUrl, getTrustedProjectPageUrl } from "./security.js?v=13";
 import { createJourneyReplay, restoreJourneyReplay } from "./journey-session.js?v=1";
 import { startFinaleCelebration } from "./finale.js?v=1";
@@ -23,18 +23,25 @@ import { getNearbyCells, distanceToCellBounds } from "./streaming.js";
 
 const $ = (id) => document.getElementById(id);
 const touchScreen = matchMedia("(any-pointer: coarse)");
-const profile = () => renderProfile(innerWidth,innerHeight,devicePixelRatio,
+const frameBudget = createFrameBudget();
+const playArea = () => $("scene").getBoundingClientRect();
+const profile = ({width, height}) => renderProfile(width,height,devicePixelRatio,
   navigator.hardwareConcurrency || 4,touchScreen.matches);
 
-// Keep a single tracker. In a game it occupies a real slot between the
-// controls, leaving the canvas and both edges of the screen available.
+// Match the CSS sidebar. On small screens the same tracker moves into
+// the active header, leaving the controls and the playfield unobstructed.
+let trackerView = "reader";
 function placeTracker(view) {
+  trackerView = view;
   const rail = $("journeyRail");
-  rail.classList.toggle("compact",view !== "reader");
+  const sidebar = getComputedStyle(document.documentElement).getPropertyValue("--journey-rail-width");
+  const compact = view !== "reader" && !sidebar;
+  rail.classList.toggle("compact", compact);
   rail.inert = view === "puzzle" || !$("storyPanel").hidden || !$("journalPanel").hidden;
-  if (view === "game") $("homeButton").after(rail);
-  else if (view === "puzzle") $("puzzlePanel").prepend(rail);
-  else document.body.prepend(rail);
+  const parent = !compact ? document.body : view === "game" ? $("homeButton").parentNode : $("puzzlePanel");
+  if (rail.parentNode === parent) return;
+  if (compact && view === "game") $("homeButton").after(rail);
+  else parent.prepend(rail);
 }
 // Keep the old free-exploration save intact. Visits are not task completions.
 const SAVE_KEY = "pranav-experience-levels-v1";
@@ -44,8 +51,8 @@ const PAVILION_ENTRY_RANGE = 2.15;
 const PLAYER_SPEED = 7;
 const PLAYER_BODY_RADIUS = 0.34;
 
-let scene, camera, renderer, clock, player, playerRig, leftLeg, rightLeg, leftArm, rightArm;
-let shotRaycaster, moveVector, cameraTarget, clockStep;
+let scene, camera, renderer, player, playerRig, leftLeg, rightLeg, leftArm, rightArm;
+let shotRaycaster, moveVector, cameraTarget;
 let sharedBoxGeometry;
 let cylinderGeometryCache = new Map();
 let instanceDummy;
@@ -97,7 +104,6 @@ function initialiseThreeRuntime(module) {
   centre=new THREE.Vector2();
   moveVector = new THREE.Vector3();
   cameraTarget = new THREE.Vector3();
-  clockStep = new THREE.Clock();
   sharedBoxGeometry = new THREE.BoxGeometry(1, 1, 1);
   cylinderGeometryCache = new Map();
   instanceDummy = new THREE.Object3D();
@@ -266,7 +272,7 @@ function createEnvironment() {
   scene.fog = new THREE.Fog(0xf7e6ca, 36, 105);
 
   camera = new THREE.PerspectiveCamera(54, innerWidth / innerHeight, 0.1, 180);
-  const {lowPowerDevice, ratio} = profile();
+  const {lowPowerDevice, ratio} = profile({width:innerWidth, height:innerHeight});
   renderer = new THREE.WebGLRenderer({
     antialias: !lowPowerDevice,
     alpha: false,
@@ -274,7 +280,6 @@ function createEnvironment() {
     failIfMajorPerformanceCaveat: false
   });
   renderer.setPixelRatio(ratio);
-  renderer.setSize(innerWidth, innerHeight, false);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.08;
@@ -852,14 +857,25 @@ function createPlayer() {
   player.add(halo);
 }
 
-function onResize() {
-  if (!camera || !renderer) return;
-  if(trainingMode)camera.fov=innerWidth<700?76:63;
-  camera.aspect = innerWidth / innerHeight;
+function fitRenderer() {
+  if (!camera || !renderer || $("game").hidden) return;
+  const area = playArea();
+  if (!area.width || !area.height) return;
+  if (trainingMode) camera.fov = area.width < 700 ? 76 : 63;
+  camera.aspect = area.width / area.height;
   camera.updateProjectionMatrix();
-  const {ratio} = profile();
-  if (ratio !== renderer.getPixelRatio()) renderer.setPixelRatio(ratio);
-  renderer.setSize(innerWidth, innerHeight, false);
+  // Static boards can stay sharp even after a demanding 3D scene.
+  const ratio = profile(area).ratio * ($("puzzlePanel").hidden ? frameBudget.scale : 1);
+  const canvas = renderer.domElement;
+  if (canvas.width === Math.floor(area.width * ratio) &&
+      canvas.height === Math.floor(area.height * ratio) &&
+      renderer.getPixelRatio() === ratio) return;
+  renderer.setDrawingBufferSize(area.width, area.height, ratio);
+}
+
+function onResize() {
+  placeTracker(trackerView);
+  fitRenderer();
 }
 
 function showToast(message) {
@@ -918,7 +934,7 @@ function enterTrainingGround() {
     startRenderLoop();
     return;
   }
-  camera.fov=innerWidth<700?76:63;
+  camera.fov=playArea().width<700?76:63;
   camera.updateProjectionMatrix();
   faceArena();
   syncWorldChunks(true);
@@ -1338,6 +1354,7 @@ function openTask() {
   placeTracker("puzzle");
   $("puzzlePanel").hidden=false;
   $("game").classList.add("puzzling");
+  fitRenderer();
   $("puzzlePanel").scrollTop=0;
   $("taskIndex").textContent="Level "+(completed+1);
   $("taskName").textContent=task.name;
@@ -1658,7 +1675,8 @@ function stopRenderLoop() {
 
 function startRenderLoop() {
   if (!renderLoopCanRun() || rafId) return;
-  clockStep.start();
+  fitRenderer();
+  frameBudget.resume();
   rafId = requestAnimationFrame(animate);
 }
 
@@ -1667,7 +1685,9 @@ function animate(now = 0) {
   if (!renderLoopCanRun()) return;
   rafId = requestAnimationFrame(animate);
 
-  const delta = Math.min(clockStep.getDelta(), 0.085);
+  const previousScale = frameBudget.scale;
+  const delta = frameBudget.step(now);
+  if (!lite && previousScale !== frameBudget.scale) fitRenderer();
   if(run){run.tick(delta);return;}
   if(lite){
     if(trainingMode)arcade.tick(delta);
@@ -1793,11 +1813,10 @@ async function beginGame(event) {
           worldBuildMs = Math.round(performance.now() - worldBuildStartedAt);
         }catch(error){
           console.warn("Switching to the local 2D games.",error);
-          const {createLiteRenderer}=await import("./lite.js?v=10");
+          const {createLiteRenderer}=await import("./lite.js?v=11");
           renderer?.dispose?.();
           scene=camera=sky=player=null;
           renderer=lite=createLiteRenderer();
-          clockStep=lite.clock;
           $("game").classList.add("lite");
           $("runHelp").setAttribute("aria-label","2D Skyway");
           $("liteNotice").hidden=false;
@@ -1817,6 +1836,7 @@ async function beginGame(event) {
       $("intro").hidden = true;
       placeTracker("game");
       $("game").hidden = false;
+      fitRenderer();
       $("loading").hidden = true;
       clearKeys();
       updateProgress();
@@ -1898,13 +1918,9 @@ function setMovementKey(code, down) {
 }
 
 function bindControls() {
-  let resizeFrame = 0;
-  window.addEventListener("resize", () => {
-    if (!resizeFrame) resizeFrame=requestAnimationFrame(() => {
-      resizeFrame=0;
-      onResize();
-    });
-  }, { passive: true });
+  // The sidebar can change the scene width after the window's resize
+  // event. Both the renderer and the puzzle observe the final layout.
+  new ResizeObserver(onResize).observe($("scene"));
   window.addEventListener("blur", clearKeys);
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) {
@@ -1962,11 +1978,14 @@ function bindControls() {
   });
 
   const canvas = renderer.domElement;
-  const aimAt = event => new THREE.Vector2(event.clientX/innerWidth*2-1,1-event.clientY/innerHeight*2);
+  const aimAt = event => {
+    const r = canvas.getBoundingClientRect();
+    return new THREE.Vector2((event.clientX-r.left)/r.width*2-1,1-(event.clientY-r.top)/r.height*2);
+  };
   canvas.addEventListener("pointerdown",event=>{
     if(!started || run || anyPanelOpen() || lookPointer!==null)return;
     if(lite){
-      if(trainingMode)arcade.fire(event.clientX,event.clientY);
+      if(trainingMode)arcade.fire(event.offsetX,event.offsetY);
       return;
     }
     if(document.pointerLockElement===canvas){

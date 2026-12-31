@@ -1,5 +1,5 @@
 import {backdrop,emblem} from "./art.js?v=8";
-import {chime} from "./challenges.js?v=9";
+import {chime} from "./challenges.js?v=11";
 
 // Local Canvas rendering for browsers that cannot start the WebGL world.
 // It uses the same Skyway simulation, puzzle rules, chapter gates and save.
@@ -9,14 +9,11 @@ export function createLiteRenderer(){
   canvas.setAttribute("aria-label","2D game view");
   document.getElementById("scene").replaceChildren(canvas);
   const tau=Math.PI*2;
-  let w,h,previous=0;
-  const clock={
-    start(){previous=performance.now();},
-    getDelta(){const t=performance.now(),dt=t-previous;previous=t;return dt/1000;}
-  };
+  let w,h;
   function fit(){
-    if(w===innerWidth && h===innerHeight)return;
-    w=canvas.width=innerWidth;h=canvas.height=innerHeight;
+    const width=canvas.clientWidth,height=canvas.clientHeight;
+    if(w===width && h===height)return;
+    w=canvas.width=width;h=canvas.height=height;
   }
   function gradient(a,b){
     fit();
@@ -87,9 +84,10 @@ export function createLiteRenderer(){
     function paint(){
       fit();c.drawImage(bg,0,0,w,h);
       if(options.dataset.mode==="choice")return;
+      const area=canvas.getBoundingClientRect();
       Array.from(options.children).forEach((b,i)=>{
         const r=b.getBoundingClientRect(),s=Math.min(r.width,r.height);
-        const x=r.x+r.width/2,y=r.y+r.height/2,lit=b.dataset.state==="lit";
+        const x=r.x-area.x+r.width/2,y=r.y-area.y+r.height/2,lit=b.dataset.state==="lit";
         c.save();c.translate(x,y);c.scale(s/100,s/100);
         if(kind==="build"){
           c.fillStyle="#172b4d";c.fillRect(-49,-49,98,98);
@@ -112,7 +110,7 @@ export function createLiteRenderer(){
     function queue(){cancelAnimationFrame(frame);frame=requestAnimationFrame(paint);}
     const mutations=new MutationObserver(queue);
     mutations.observe(options,{subtree:true,attributes:true,attributeFilter:["data-mask","data-state"]});
-    const observer=new ResizeObserver(queue);observer.observe(options);
+    const observer=new ResizeObserver(queue);observer.observe(options);observer.observe(canvas);
     window.addEventListener("resize",queue);panel.addEventListener("scroll",queue);
     return {build(cards){deck=cards||[];queue();},dispose(){
       mutations.disconnect();observer.disconnect();cancelAnimationFrame(frame);
@@ -151,5 +149,5 @@ export function createLiteRenderer(){
     }
     return {tick,fire};
   }
-  return {domElement:canvas,clock,sky,board,arena,idle:()=>gradient("#183653","#192038")};
+  return {domElement:canvas,sky,board,arena,idle:()=>gradient("#183653","#192038")};
 }

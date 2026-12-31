@@ -32,18 +32,23 @@ test("the changed game modules use fresh cache keys together", async () => {
   const skyway = await read("../src/skyway.js");
   const challenges = await read("../src/challenges.js");
   const progress = await read("../src/progress.js");
-  assert.match(html, /src\/game\.js\?v=20/);
-  assert.match(html, /styles\.css\?v=13/);
-  assert.match(game, /runtime\.js\?v=2/);
-  assert.match(game, /lite\.js\?v=10/);
+  assert.match(html, /src\/game\.js\?v=21/);
+  assert.match(html, /styles\.css\?v=14/);
+  assert.match(game, /runtime\.js\?v=3/);
+  assert.match(game, /lite\.js\?v=11/);
   assert.match(game, /tracker\.js\?v=15/);
   assert.match(game, /journey-session\.js\?v=1/);
   assert.match(game, /finale\.js\?v=1/);
-  assert.match(game, /challenges\.js\?v=10/);
-  assert.match(game, /skyway\.js\?v=11/);
+  assert.match(game, /challenges\.js\?v=11/);
+  assert.match(game, /skyway\.js\?v=12/);
   assert.match(tracker, /progress\.js\?v=15/);
   assert.match(skyway, /trials\.js\?v=10/);
-  assert.match(challenges, /trials\.js\?v=9/);
+  assert.match(challenges, /boards\.js\?v=9/);
+  assert.match(game, /arcade\.js\?v=9/);
+  for (const source of [skyway, await read("../src/lite.js"), await read("../src/arcade.js")]) {
+    assert.match(source, /challenges\.js\?v=11/);
+  }
+  assert.match(challenges, /trials\.js\?v=10/);
   assert.match(progress, /trials\.js\?v=10/);
 });
 

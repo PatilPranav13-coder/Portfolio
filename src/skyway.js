@@ -1,6 +1,6 @@
 import { createStars } from "./scenery.js?v=7";
 import { finish,halo,contact } from "./surfaces.js?v=7";
-import { chime } from "./challenges.js?v=9";
+import { chime } from "./challenges.js?v=11";
 import { buildRoute, gateResult, jumpHeight, PER_SECTION, SECTIONS, skywayActiveState } from "./trials.js?v=10";
 
 const $=id=>document.getElementById(id);
@@ -251,7 +251,7 @@ function skyView(T,renderer,avatar,route,checkpoint,dispose){
       });
 
     }
-    const aspect=innerWidth/innerHeight;
+    const aspect=renderer.domElement.width/renderer.domElement.height;
     if(camera.aspect!==aspect){
       camera.aspect=aspect;camera.fov=aspect<.7?70:55;camera.updateProjectionMatrix();
     }

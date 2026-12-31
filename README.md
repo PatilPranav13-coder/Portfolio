@@ -31,7 +31,9 @@ Each browser saves completed tasks, completed Skyway sectors, cleared robots and
 
 Hold the up arrow to approach the active portal. Movement stops when the Start button appears. Tap Start to enter, or press a direction again to walk away. Drag the scene with another finger to turn. In Pulse Arena, tap a robot to shoot or hold Fire while aiming.
 
-The tracker sits below the home screen and stories. Tap a completed level there to reread it. During play, the same photo and five stops move into the header. Tap the level count to open the journal. Rotate the device at any time to change layouts.
+On wide screens the journey sidebar stays beside the game. It shows the five games, your current position, and separate counts for completed levels and stories read. On smaller screens the tracker sits below the home screen and stories, then moves into the header during play. Select a completed level to reread it or open the journal from the level count.
+
+You can rotate the device or resize the browser during a game. The play area, camera, puzzle tiles and aiming coordinates follow the available space. Sustained slow frames reduce the 3D rendering resolution until performance recovers. Text and puzzle controls keep their normal size.
 
 ### Skyway controls
 

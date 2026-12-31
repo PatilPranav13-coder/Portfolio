@@ -63,7 +63,9 @@ test("game avoids unsafe HTML, eval, inline styles and unvalidated links", async
   assert.doesNotMatch(game, /\.style\.[A-Za-z_$][\w$]*\s*=/);
   assert.match(game, /getTrustedProjectUrl\(project\.url\)/);
   assert.match(game, /referrerPolicy = "no-referrer"/);
-  assert.match(game, /renderer\.setSize\(innerWidth, innerHeight, false\)/);
+  // Only resize the drawing buffer. Canvas layout stays in the stylesheet.
+  assert.match(game, /renderer\.setDrawingBufferSize\(area\.width, area\.height, ratio\)/);
+  assert.doesNotMatch(game, /renderer\.setSize\(/);
 });
 
 test("Three.js and GitHub Actions dependencies are pinned", async () => {

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { shouldRunRenderLoop, renderProfile } from "../src/runtime.js";
+import { shouldRunRenderLoop, renderProfile, createFrameBudget } from "../src/runtime.js";
 
 test("render loop runs only during active visible gameplay", () => {
   assert.equal(shouldRunRenderLoop({
@@ -37,4 +37,29 @@ test("rotation keeps phone quality stable and high-DPI tablets within budget", (
   assert.equal(renderProfile(800,1024,2,4,true).ratio, 1);
   assert.equal(renderProfile(1920,1080,2,8,false).ratio, 1.25);
   assert.equal(renderProfile(820,1180,1,8,true).ratio, 1);
+});
+
+test("slow frames reduce only rendering scale and fast frames recover it gradually", () => {
+  const budget = createFrameBudget();
+  let now = 0;
+  const tick = ms => budget.step(now += ms);
+  assert.equal(tick(0), 0);
+  assert.equal(tick(900), .085);
+  assert.equal(tick(16), .016);
+  assert.equal(budget.scale, 1);
+  for (let i = 0; i < 12; i++) tick(60);
+  assert.equal(budget.scale, .85);
+  for (let i = 0; i < 50; i++) tick(75);
+  assert.equal(budget.scale, .7);
+  budget.resume();
+  assert.equal(tick(12000), 0);
+  for (let i = 0; i < 150; i++) tick(16);
+  assert.equal(budget.scale, .85);
+  for (let i = 0; i < 300; i++) tick(16);
+  assert.equal(budget.scale, 1);
+});
+
+test("a high-DPI desktop cannot allocate an unbounded WebGL back buffer", () => {
+  const {ratio} = renderProfile(3840,2160,2,12,false);
+  assert.ok(3840 * 2160 * ratio ** 2 <= 3700000.01);
 });
