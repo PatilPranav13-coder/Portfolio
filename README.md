@@ -3,7 +3,7 @@
 
 Explore a 3D city, solve five challenges in sequence and unlock seven stories about Pranav Patil.
 
-[Open the games](https://patilpranav13-coder.github.io/Profile-A-Journey-of-Curiosity-Knowledge-and-Creation/)
+[Open the games](https://patilpranav13-coder.github.io/Portfolio/)
 
 Choose **Start Journey** on the home page to replay the campaign from Level 1 without changing saved progress. The replay exists only for the current visit; leaving or refreshing restores the saved level count, checkpoints, cleared obstacles and viewed pages. Use **Continue saved journey** to resume the saved checkpoint or an unfinished story. Walk into the Beginning pavilion and interact with its glowing portal to start Skyway. Later challenges begin at their active pavilions. Winning a challenge unlocks its story; all stories assigned to that level must be read before the next game unlocks. **Replay** opens a cleared game without changing saved progress. The **Games** button returns home.
 
@@ -74,7 +74,7 @@ The project distinguishes prototypes, research experiments, conceptual proposals
 The repository has a syntax-validation workflow. To publish the static site, enable GitHub Pages in **Settings → Pages**, then choose **Deploy from a branch**, branch `main`, folder `/(root)`, and save.
 
 Expected address:
-https://patilpranav13-coder.github.io/Profile-A-Journey-of-Curiosity-Knowledge-and-Creation/
+https://patilpranav13-coder.github.io/Portfolio/
 
 ### Security
 See [SECURITY.md](./SECURITY.md) for the browser security policy, trusted-link rules, saved-progress validation and remaining deployment risks. Run `npm run check` to execute syntax, progression and security regression tests.
