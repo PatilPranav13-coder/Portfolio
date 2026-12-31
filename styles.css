@@ -615,7 +615,10 @@ h1{font:500 clamp(40px,min(5vw,10vh),72px)/1.07 var(--display);letter-spacing:-.
 .story-caption{display:flex;align-items:center;justify-content:space-between;gap:10px}
 #panelCategory{margin:0;line-height:1.45}
 #storyProgress{flex:none;color:var(--copy);font-size:11px;font-weight:600}
-#storyPanel .panel-footer{margin-top:14px;padding-top:13px}
+#storyPanel .panel-footer{
+  position:sticky;bottom:0;z-index:1;background:var(--paper);
+  margin-top:14px;padding-block:13px 14px
+}
 #storyPanel .panel-close,#journalPanel .panel-close{border-radius:50%}
 #journalButton{display:flex;gap:6px;align-items:center;justify-content:center;width:auto;min-width:65px;border-radius:30px;padding:3px 9px 3px 4px;font:700 12px var(--display)}
 #journalButton img{border-radius:50%;object-fit:cover;object-position:48% 79%}
@@ -770,7 +773,7 @@ body>.journey-rail>*{width:min(100%,920px);margin-inline:auto}
 .finale-brand{display:flex;align-items:center;gap:12px}
 .finale-brand-mark{display:grid;place-items:center;width:34px;height:34px;border:1px solid #a9ebd9;color:#a9ebd9;font:700 17px Georgia,serif}
 .finale-completion{display:flex;align-items:center;gap:13px;color:#a9bec5;font-size:8px}
-.finale-completion b{padding:7px 9px;border:1px solid rgba(169,235,217,.38);color:#a9ebd9}
+.finale-completion b{white-space:nowrap;padding:7px 9px;border:1px solid rgba(169,235,217,.38);color:#a9ebd9}
 .finale-celebration{min-height:440px;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(270px,.85fr);align-items:center;gap:40px;padding:54px 2vw 64px}
 .finale-celebration-copy{max-width:690px}
 .finale-eyebrow,.finale-section-kicker,.finale-card-kicker{font:700 9px var(--display);letter-spacing:.18em;color:#9ce6d5}
@@ -853,6 +856,9 @@ body>.journey-rail>*{width:min(100%,920px);margin-inline:auto}
   .finale-footer{align-items:flex-start;flex-direction:column}
   .finale-home-button{width:100%;justify-content:space-between}
 }
+@media(max-width:400px){
+  .finale-completion>span{display:none}
+}
 @media(prefers-reduced-motion:reduce){
   .finale-orbit{animation:none!important}
   .finale-jump,.finale-home-button{transition:none!important}
@@ -906,7 +912,8 @@ body>.journey-rail>*{width:min(100%,920px);margin-inline:auto}
   .journal-story canvas{width:clamp(56px,18vw,90px)}
   .finale-shell{padding-top:calc(var(--safe-top) + 14px);padding-bottom:calc(var(--safe-bottom) + 26px);padding-inline:max(var(--safe-left),5vw) max(var(--safe-right),5vw)}
   .finale-resume-heading{flex-wrap:wrap}
-  .finale-contact{min-width:0;max-width:100%;font-size:13px;overflow-wrap:anywhere}
+  .finale-contact{min-width:0;max-width:100%;font-size:13px;overflow-wrap:anywhere;text-align:left}
+  .finale-contact>*{margin:0;padding:0}
   .finale-contact a,.finale-project-link,#finaleHomeButton{display:inline-flex;min-height:44px;align-items:center;font-size:14px}
   .finale-resume-card :is(p,li),.finale-celebration-copy>p{font-size:15px;line-height:1.55}
   .finale-timeline-item :is(b,span,small),.finale-skill-group>b{font-size:14px}
@@ -971,6 +978,12 @@ body>.journey-rail>*{width:min(100%,920px);margin-inline:auto}
   .story-art .postcard{height:90px}
   .page-rail{clear:both}
   .story-caption{padding-right:40px}
+}
+/* Keep the bottom inset inside the opaque footer as the story scrolls. */
+#storyPanel .panel-card{padding-bottom:0;scroll-padding-bottom:80px}
+@media(max-height:499px) and (orientation:landscape){
+  body:has(#storyPanel:not([hidden]))>.journey-rail{display:none}
+  body:has(#storyPanel:not([hidden])) #storyPanel{padding-bottom:calc(var(--safe-bottom) + 10px)}
 }
 
 /* Thumb controls live inside the unobstructed screen, including in landscape. */
